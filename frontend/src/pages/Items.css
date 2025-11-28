@@ -54,8 +54,12 @@
 .virtualized-list-container {
   border: 1px solid #e0e0e0;
   border-radius: 8px;
-  overflow: hidden;
+  overflow: visible;
   background-color: #fff;
+}
+
+.virtualized-list-container > div {
+  overflow: visible !important;
 }
 
 .virtualized-list {
@@ -81,9 +85,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
+  padding: 0 24px 0 16px;
   border-bottom: 1px solid #f0f0f0;
   transition: background-color 0.15s;
+  box-sizing: border-box;
 }
 
 .item-row:hover {
@@ -121,6 +126,8 @@
   font-weight: 600;
   color: #2e7d32;
   white-space: nowrap;
+  flex-shrink: 0;
+  margin-right: 8px;
 }
 
 /* Pagination */

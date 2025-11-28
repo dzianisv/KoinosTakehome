@@ -43,7 +43,7 @@ function Items() {
       try {
         await fetchItems(controller.signal, {
           page: currentPage,
-          limit: 10,
+          limit: 5,
           q: debouncedQuery
         });
         // Success - reset retry state

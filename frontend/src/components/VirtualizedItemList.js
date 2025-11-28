@@ -45,6 +45,7 @@ function VirtualizedItemList({ items, height = LIST_HEIGHT }) {
         rowComponent={ItemRow}
         rowProps={{ items }}
         className="virtualized-list"
+        style={{ overflow: 'visible' }}
       />
     </div>
   );
