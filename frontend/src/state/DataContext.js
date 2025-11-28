@@ -12,12 +12,8 @@ export function DataProvider({ children }) {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [adding, setAdding] = useState(false);
 
-  /**
-   * Fetch items with pagination and search support
-   * @param {AbortSignal} signal - AbortController signal for cancellation
-   * @param {Object} params - Query parameters { page, limit, q }
-   */
   /**
    * Clear error state (for retry functionality)
    */
@@ -39,6 +35,7 @@ export function DataProvider({ children }) {
     };
 
     // Optimistically add to items list
+    setAdding(true);
     setItems((prev) => [...prev, optimisticItem]);
     setPagination((prev) => ({
       ...prev,
@@ -65,6 +62,7 @@ export function DataProvider({ children }) {
         )
       );
 
+      setAdding(false);
       return createdItem;
     } catch (err) {
       // Rollback optimistic update on error
@@ -73,11 +71,17 @@ export function DataProvider({ children }) {
         ...prev,
         total: prev.total - 1
       }));
+      setAdding(false);
       setError(`Failed to add item: ${err.message}`);
       throw err;
     }
   }, []);
 
+  /**
+   * Fetch items with pagination and search support
+   * @param {AbortSignal} signal - AbortController signal for cancellation
+   * @param {Object} params - Query parameters { page, limit, q }
+   */
   const fetchItems = useCallback(async (signal, params = {}) => {
     const { page = 1, limit = 10, q = '' } = params;
 
@@ -123,6 +127,7 @@ export function DataProvider({ children }) {
         items,
         pagination,
         loading,
+        adding,
         error,
         fetchItems,
         setItems,

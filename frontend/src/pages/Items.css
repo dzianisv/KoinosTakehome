@@ -257,6 +257,30 @@
   color: #666;
 }
 
+.retry-status {
+  margin: 0;
+  font-size: 14px;
+  color: #e65100;
+  font-weight: 500;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.retry-exhausted {
+  margin: 0;
+  font-size: 13px;
+  color: #666;
+  font-style: italic;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
 .empty-message {
   padding: 32px 16px;
   text-align: center;
