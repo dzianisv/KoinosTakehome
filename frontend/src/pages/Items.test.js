@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
 import { DataProvider } from '../state/DataContext';
 import Items from './Items';
@@ -32,22 +32,31 @@ const emptyResponse = {
 
 beforeEach(() => {
   fetch.mockClear();
+  jest.useFakeTimers();
 });
 
-const renderItems = () => {
-  return render(
-    <BrowserRouter>
-      <DataProvider>
-        <Items />
-      </DataProvider>
-    </BrowserRouter>
-  );
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+const renderItems = async () => {
+  let result;
+  await act(async () => {
+    result = render(
+      <BrowserRouter>
+        <DataProvider>
+          <Items />
+        </DataProvider>
+      </BrowserRouter>
+    );
+  });
+  return result;
 };
 
 describe('Items Component', () => {
-  it('renders loading skeleton initially', () => {
+  it('renders loading skeleton initially', async () => {
     fetch.mockImplementation(() => new Promise(() => {})); // Never resolves
-    renderItems();
+    await renderItems();
 
     expect(screen.getByLabelText('Loading items')).toBeInTheDocument();
   });
@@ -58,7 +67,12 @@ describe('Items Component', () => {
       json: () => Promise.resolve(mockResponse)
     });
 
-    renderItems();
+    await renderItems();
+
+    // Advance timers for debounce
+    await act(async () => {
+      jest.advanceTimersByTime(350);
+    });
 
     await waitFor(() => {
       expect(screen.getByText('Test Laptop')).toBeInTheDocument();
@@ -72,7 +86,7 @@ describe('Items Component', () => {
       json: () => Promise.resolve(mockResponse)
     });
 
-    renderItems();
+    await renderItems();
 
     expect(screen.getByPlaceholderText('Search items...')).toBeInTheDocument();
   });
@@ -83,7 +97,11 @@ describe('Items Component', () => {
       json: () => Promise.resolve(mockResponse)
     });
 
-    renderItems();
+    await renderItems();
+
+    await act(async () => {
+      jest.advanceTimersByTime(350);
+    });
 
     await waitFor(() => {
       expect(screen.getByText(/Page 1 of 1/)).toBeInTheDocument();
@@ -96,7 +114,11 @@ describe('Items Component', () => {
       json: () => Promise.resolve(emptyResponse)
     });
 
-    renderItems();
+    await renderItems();
+
+    await act(async () => {
+      jest.advanceTimersByTime(350);
+    });
 
     await waitFor(() => {
       expect(screen.getByText('No items available')).toBeInTheDocument();
@@ -109,7 +131,11 @@ describe('Items Component', () => {
       status: 500
     });
 
-    renderItems();
+    await renderItems();
+
+    await act(async () => {
+      jest.advanceTimersByTime(350);
+    });
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toBeInTheDocument();
@@ -122,15 +148,16 @@ describe('Items Component', () => {
       json: () => Promise.resolve(mockResponse)
     });
 
-    renderItems();
+    await renderItems();
 
     const searchInput = screen.getByPlaceholderText('Search items...');
-    fireEvent.change(searchInput, { target: { value: 'laptop' } });
 
-    // Initial fetch + debounced fetch
-    await waitFor(() => {
-      expect(fetch).toHaveBeenCalled();
-    }, { timeout: 500 });
+    await act(async () => {
+      fireEvent.change(searchInput, { target: { value: 'laptop' } });
+      jest.advanceTimersByTime(350);
+    });
+
+    expect(fetch).toHaveBeenCalled();
   });
 
   it('handles pagination button clicks', async () => {
@@ -144,7 +171,11 @@ describe('Items Component', () => {
       json: () => Promise.resolve(multiPageResponse)
     });
 
-    renderItems();
+    await renderItems();
+
+    await act(async () => {
+      jest.advanceTimersByTime(350);
+    });
 
     await waitFor(() => {
       expect(screen.getByText('Next')).toBeInTheDocument();
