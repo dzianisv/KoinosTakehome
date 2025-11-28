@@ -1,0 +1,28 @@
+{
+  "dependencies": {
+    "puppeteer": "^24.31.0"
+  },
+  "name": "koinostakehome",
+  "version": "1.0.0",
+  "description": "Welcome, candidate! This project contains **intentional issues** that mimic real‑world scenarios. Your task is to refactor, optimize, and fix these problems.",
+  "main": "screenshot.js",
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  },
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://bitbucket.org/koinos38/test4.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://bitbucket.org/koinos38/test4/issues"
+  },
+  "homepage": "https://bitbucket.org/koinos38/test4#readme"
+}

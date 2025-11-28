@@ -1,0 +1,128 @@
+/* Item Detail Container */
+.item-detail-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 24px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+    Ubuntu, Cantarell, sans-serif;
+}
+
+/* Back Link */
+.back-link {
+  display: inline-block;
+  color: #4a90d9;
+  text-decoration: none;
+  font-size: 14px;
+  margin-bottom: 16px;
+  transition: color 0.15s;
+}
+
+.back-link:hover {
+  color: #3a7bc8;
+  text-decoration: underline;
+}
+
+/* Item Detail Card */
+.item-detail-card {
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.item-detail-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 20px 0;
+}
+
+.item-detail-info p {
+  display: flex;
+  align-items: baseline;
+  margin: 12px 0;
+  font-size: 16px;
+}
+
+.item-detail-info .label {
+  color: #666;
+  min-width: 100px;
+}
+
+.item-detail-info .value {
+  color: #333;
+  font-weight: 500;
+}
+
+.item-detail-info .value.price {
+  font-size: 24px;
+  font-weight: 600;
+  color: #2e7d32;
+}
+
+/* Skeleton Loading */
+.item-detail-skeleton {
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    #f0f0f0 25%,
+    #e8e8e8 50%,
+    #f0f0f0 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border-radius: 4px;
+}
+
+.skeleton-title {
+  height: 32px;
+  width: 70%;
+  margin-bottom: 24px;
+}
+
+.skeleton-text {
+  height: 20px;
+  width: 50%;
+  margin-bottom: 12px;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Error State */
+.error-message {
+  padding: 16px;
+  background-color: #ffebee;
+  color: #c62828;
+  border-radius: 8px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .item-detail-container {
+    padding: 16px;
+  }
+
+  .item-detail-title {
+    font-size: 24px;
+  }
+
+  .item-detail-info .value.price {
+    font-size: 20px;
+  }
+}
