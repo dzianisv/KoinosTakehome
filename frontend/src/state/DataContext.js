@@ -18,6 +18,66 @@ export function DataProvider({ children }) {
    * @param {AbortSignal} signal - AbortController signal for cancellation
    * @param {Object} params - Query parameters { page, limit, q }
    */
+  /**
+   * Clear error state (for retry functionality)
+   */
+  const clearError = useCallback(() => {
+    setError(null);
+  }, []);
+
+  /**
+   * Add item with optimistic update
+   * @param {Object} newItem - Item to add { name, category, price }
+   * @returns {Promise<Object>} Created item with id
+   */
+  const addItem = useCallback(async (newItem) => {
+    // Create optimistic item with temporary ID
+    const optimisticItem = {
+      ...newItem,
+      id: `temp-${Date.now()}`,
+      _optimistic: true
+    };
+
+    // Optimistically add to items list
+    setItems((prev) => [...prev, optimisticItem]);
+    setPagination((prev) => ({
+      ...prev,
+      total: prev.total + 1
+    }));
+
+    try {
+      const res = await fetch('/api/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newItem)
+      });
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+
+      const createdItem = await res.json();
+
+      // Replace optimistic item with real item
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === optimisticItem.id ? createdItem : item
+        )
+      );
+
+      return createdItem;
+    } catch (err) {
+      // Rollback optimistic update on error
+      setItems((prev) => prev.filter((item) => item.id !== optimisticItem.id));
+      setPagination((prev) => ({
+        ...prev,
+        total: prev.total - 1
+      }));
+      setError(`Failed to add item: ${err.message}`);
+      throw err;
+    }
+  }, []);
+
   const fetchItems = useCallback(async (signal, params = {}) => {
     const { page = 1, limit = 10, q = '' } = params;
 
@@ -66,7 +126,9 @@ export function DataProvider({ children }) {
         error,
         fetchItems,
         setItems,
-        setPagination
+        setPagination,
+        clearError,
+        addItem
       }}
     >
       {children}

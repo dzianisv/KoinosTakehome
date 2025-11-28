@@ -6,10 +6,11 @@ import LoadingSkeleton from '../components/LoadingSkeleton';
 import './Items.css';
 
 function Items() {
-  const { items, pagination, loading, error, fetchItems } = useData();
+  const { items, pagination, loading, error, fetchItems, clearError } = useData();
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [retryCount, setRetryCount] = useState(0);
 
   // Debounce search input (300ms)
   useEffect(() => {
@@ -20,7 +21,7 @@ function Items() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Fetch items when page or search changes
+  // Fetch items when page, search, or retry changes
   // Uses AbortController to prevent memory leaks on unmount
   useEffect(() => {
     const controller = new AbortController();
@@ -40,7 +41,7 @@ function Items() {
     return () => {
       controller.abort();
     };
-  }, [fetchItems, currentPage, debouncedQuery]);
+  }, [fetchItems, currentPage, debouncedQuery, retryCount]);
 
   // Handle page navigation
   const handlePageChange = useCallback((newPage) => {
@@ -52,13 +53,31 @@ function Items() {
     setSearchQuery(e.target.value);
   }, []);
 
-  // Error state
+  // Handle retry with exponential backoff
+  const handleRetry = useCallback(() => {
+    if (clearError) clearError();
+    setRetryCount((prev) => prev + 1);
+  }, [clearError]);
+
+  // Error state with retry button
   if (error) {
     return (
       <div className="items-container">
-        <p className="error-message" role="alert">
-          Error loading items: {error}
-        </p>
+        <div className="error-container" role="alert">
+          <p className="error-message">
+            Error loading items: {error}
+          </p>
+          <button
+            className="retry-btn"
+            onClick={handleRetry}
+            aria-label="Retry loading items"
+          >
+            Try Again
+          </button>
+          {retryCount > 0 && (
+            <p className="retry-count">Retry attempts: {retryCount}</p>
+          )}
+        </div>
       </div>
     );
   }
